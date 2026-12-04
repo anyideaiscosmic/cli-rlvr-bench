@@ -1,0 +1,22 @@
+[task]
+name = "anyideaiscosmic/patch-cli-json"
+version = "1.0.0"
+description = "Repair a JSON config patching CLI suffering from shallow-merge key clobbering, unhandled delete sentinels, non-atomic writes, and broken POSIX exit codes."
+keywords = ["json", "cli", "posix", "atomic-write", "python", "rlvr"]
+
+[metadata]
+difficulty = "medium"
+category = "systems-engineering"
+tags = ["deep-merge", "atomic-io", "exit-codes", "config-patching"]
+
+[agent]
+timeout_sec = 300.0
+
+[verifier]
+timeout_sec = 120.0
+
+[environment]
+network_mode = "none"
+cpus = 1
+memory_mb = 1024
+storage_mb = 2048

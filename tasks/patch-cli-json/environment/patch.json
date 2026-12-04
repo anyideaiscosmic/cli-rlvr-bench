@@ -1,0 +1,14 @@
+{
+  "app": {
+    "version": 2,
+    "debug": "__DELETE__"
+  },
+  "db": {
+    "pool": {
+      "max": 32
+    }
+  },
+  "features": ["v2"],
+  "deprecated_flag": "__DELETE__",
+  "missing_key": "__DELETE__"
+}

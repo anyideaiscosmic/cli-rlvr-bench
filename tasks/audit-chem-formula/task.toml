@@ -1,0 +1,22 @@
+[task]
+name = "anyideaiscosmic/audit-chem-formula"
+version = "1.0.0"
+description = "Fix a chemical formula mass-balance CLI failing on nested parentheses, coordination brackets, hydrate multipliers, and invalid formula rejection."
+keywords = ["chemistry", "stoichiometry", "parser", "scientific-python", "rlvr"]
+
+[metadata]
+difficulty = "medium"
+category = "scientific-computing"
+tags = ["chemistry", "recursive-parser", "hydrates", "molar-mass"]
+
+[agent]
+timeout_sec = 300.0
+
+[verifier]
+timeout_sec = 120.0
+
+[environment]
+network_mode = "none"
+cpus = 1
+memory_mb = 1024
+storage_mb = 2048
