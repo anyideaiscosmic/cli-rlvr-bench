@@ -10,8 +10,8 @@ jobs:
   static-audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Run Harbor static task auditor
@@ -21,7 +21,7 @@ jobs:
     needs: static-audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build and verify Null (0.0) and Oracle (1.0) gates for all tasks
         run: |
           set -euo pipefail
