@@ -1,0 +1,82 @@
+name: Verify Harbor RLVR Tasks (Null & Oracle CI)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  static-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Harbor static task auditor
+        run: python scripts/audit_tasks.py
+
+  docker-null-oracle-gate:
+    needs: static-audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify Null (0.0) and Oracle (1.0) gates for all tasks
+        run: |
+          set -euo pipefail
+
+          for task_dir in tasks/*/; do
+            slug="$(basename "$task_dir")"
+            image="cli-rlvr-${slug}:ci"
+            echo "========================================================"
+            echo "Verifying task: ${slug}"
+            echo "========================================================"
+
+            docker build -t "$image" "${task_dir}environment"
+
+            # 1. NULL / NOP GATE: untouched container must score 0.0
+            null_logs="$(mktemp -d)"
+            chmod 777 "$null_logs"
+            docker run --rm --network none \
+              -v "$(pwd)/${task_dir}tests:/tests:ro" \
+              -v "${null_logs}:/logs/verifier" \
+              "$image" \
+              bash /tests/test.sh
+
+            null_reward="$(tr -d '[:space:]' < "${null_logs}/reward.txt")"
+            echo "[NULL]   ${slug} reward.txt = ${null_reward}"
+            cat "${null_logs}/reward.json"
+
+            python3 - "$null_reward" "${null_logs}/reward.json" <<'PY'
+          import json, sys
+          r = float(sys.argv[1])
+          data = json.load(open(sys.argv[2], encoding="utf-8"))
+          assert r == 0.0, f"Null gate failed: expected 0.0, got {r}"
+          assert all(isinstance(v, (int, float)) for v in data.values()), "reward.json must contain numeric values only"
+          PY
+
+            # 2. ORACLE GATE: running solution/solve.sh must score 1.0
+            oracle_logs="$(mktemp -d)"
+            chmod 777 "$oracle_logs"
+            docker run --rm --network none \
+              -v "$(pwd)/${task_dir}solution:/solution:ro" \
+              -v "$(pwd)/${task_dir}tests:/tests:ro" \
+              -v "${oracle_logs}:/logs/verifier" \
+              "$image" \
+              bash -c "bash /solution/solve.sh && bash /tests/test.sh"
+
+            oracle_reward="$(tr -d '[:space:]' < "${oracle_logs}/reward.txt")"
+            echo "[ORACLE] ${slug} reward.txt = ${oracle_reward}"
+            cat "${oracle_logs}/reward.json"
+
+            python3 - "$oracle_reward" "${oracle_logs}/reward.json" <<'PY'
+          import json, sys
+          r = float(sys.argv[1])
+          data = json.load(open(sys.argv[2], encoding="utf-8"))
+          assert r == 1.0, f"Oracle gate failed: expected 1.0, got {r}"
+          assert all(isinstance(v, (int, float)) for v in data.values()), "reward.json must contain numeric values only"
+          PY
+
+            echo "[PASS] ${slug} cleared Null (0.0) and Oracle (1.0) gates."
+          done

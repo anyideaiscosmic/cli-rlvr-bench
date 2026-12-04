@@ -1,0 +1,22 @@
+[task]
+name = "anyideaiscosmic/fix-sql-drift"
+version = "1.0.0"
+description = "Repair an order-revenue SQLite ETL script suffering from join fan-out duplication, NULL discount corruption, and non-idempotent writes."
+keywords = ["sqlite", "sql", "etl", "python", "pytest", "rlvr"]
+
+[metadata]
+difficulty = "medium"
+category = "data-engineering"
+tags = ["sql-fanout", "null-handling", "idempotency", "anti-hardcoding"]
+
+[agent]
+timeout_sec = 300.0
+
+[verifier]
+timeout_sec = 120.0
+
+[environment]
+network_mode = "none"
+cpus = 1
+memory_mb = 1024
+storage_mb = 2048
