@@ -16,7 +16,11 @@ jobs:
           python-version: "3.12"
       - name: Run Harbor static task auditor
         run: python scripts/audit_tasks.py
-
+      - name: Install pytest and run unit tests
+        run: |
+          pip install pytest
+          pytest -v tests/
+          
   docker-null-oracle-gate:
     needs: static-audit
     runs-on: ubuntu-latest
