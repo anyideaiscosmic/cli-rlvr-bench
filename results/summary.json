@@ -1,0 +1,86 @@
+{
+  "gemini-3.5-flash-lite": {
+    "k": 3,
+    "tasks_evaluated": 6,
+    "total_trials": 18,
+    "macro_pass_at_1": 0.7222,
+    "macro_pass_at_k": 1.0,
+    "macro_pass_pow_k": 0.5,
+    "macro_reliability_gap": 0.5,
+    "mean_milestone_ratio": 0.7778,
+    "mean_turns": 14.0,
+    "mean_duration_sec": 135.55,
+    "failure_stages": {
+      "api_or_harness_error": 2,
+      "timeout_or_turn_limit": 3
+    },
+    "tasks": {
+      "audit-chem-formula": {
+        "n": 3,
+        "c": 3,
+        "pass_at_1": 1.0,
+        "pass_at_k": 1.0,
+        "pass_pow_k": 1.0,
+        "reliability_gap": 0.0,
+        "mean_milestone_ratio": 1.0,
+        "mean_turns": 12.67,
+        "mean_duration_sec": 127.57
+      },
+      "debug-log-parser": {
+        "n": 3,
+        "c": 1,
+        "pass_at_1": 0.33333333333333337,
+        "pass_at_k": 1.0,
+        "pass_pow_k": 0.0,
+        "reliability_gap": 1.0,
+        "mean_milestone_ratio": 0.3333,
+        "mean_turns": 16.0,
+        "mean_duration_sec": 101.39
+      },
+      "fix-sql-drift": {
+        "n": 3,
+        "c": 1,
+        "pass_at_1": 0.33333333333333337,
+        "pass_at_k": 1.0,
+        "pass_pow_k": 0.0,
+        "reliability_gap": 1.0,
+        "mean_milestone_ratio": 0.5,
+        "mean_turns": 9.67,
+        "mean_duration_sec": 113.14
+      },
+      "harden-eval-grader": {
+        "n": 3,
+        "c": 3,
+        "pass_at_1": 1.0,
+        "pass_at_k": 1.0,
+        "pass_pow_k": 1.0,
+        "reliability_gap": 0.0,
+        "mean_milestone_ratio": 1.0,
+        "mean_turns": 14.67,
+        "mean_duration_sec": 126.12
+      },
+      "patch-cli-json": {
+        "n": 3,
+        "c": 3,
+        "pass_at_1": 1.0,
+        "pass_at_k": 1.0,
+        "pass_pow_k": 1.0,
+        "reliability_gap": 0.0,
+        "mean_milestone_ratio": 1.0,
+        "mean_turns": 15.0,
+        "mean_duration_sec": 127.91
+      },
+      "repair-csv-pipeline": {
+        "n": 3,
+        "c": 2,
+        "pass_at_1": 0.6666666666666667,
+        "pass_at_k": 1.0,
+        "pass_pow_k": 0.0,
+        "reliability_gap": 1.0,
+        "mean_milestone_ratio": 0.8333,
+        "mean_turns": 16.0,
+        "mean_duration_sec": 217.14
+      }
+    }
+  }
+}
