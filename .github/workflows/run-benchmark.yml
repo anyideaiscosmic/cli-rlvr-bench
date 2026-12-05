@@ -18,7 +18,7 @@ on:
       max_turns:
         description: "Max agent turns per trial"
         required: true
-        default: "12"
+        default: "16"
       delay:
         description: "Delay in seconds between model turns"
         required: true
@@ -47,15 +47,22 @@ jobs:
             --delay "${{ inputs.delay }}" \
             --output results/benchmark_runs.jsonl
       - name: Compute pass@k vs pass^k reliability report
+        if: always()
         run: |
-          python scripts/score_metrics.py \
-            --input results/benchmark_runs.jsonl \
-            --k "${{ inputs.trials }}" \
-            --markdown-out results/summary.md \
-            --json-out results/summary.json
-          cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -s results/benchmark_runs.jsonl ]; then
+            python scripts/score_metrics.py \
+              --input results/benchmark_runs.jsonl \
+              --k "${{ inputs.trials }}" \
+              --markdown-out results/summary.md \
+              --json-out results/summary.json
+            cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No benchmark_runs.jsonl records produced." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Upload benchmark logs and ATIF traces
+        if: always()
         uses: actions/upload-artifact@v6
         with:
           name: benchmark-${{ inputs.model }}-k${{ inputs.trials }}
           path: results/
+          if-no-files-found: warn

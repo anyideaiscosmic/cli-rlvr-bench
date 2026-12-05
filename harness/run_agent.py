@@ -135,6 +135,8 @@ def exec_bash_in_sandbox(cid: str, command: str) -> dict:
             ["docker", "exec", "-w", "/app", cid, "bash", "-c", command],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=BASH_TIMEOUT_SEC,
         )
         return {
@@ -159,6 +161,8 @@ def verify_sandbox_post_hoc(cid: str, task_dir: Path) -> tuple[float, dict]:
         check=False,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
 
     with tempfile.TemporaryDirectory(prefix="rlvr_verify_") as tmp:
@@ -251,12 +255,14 @@ def run_trial(
     contents: list[types.Content] = [
         types.Content(role="user", parts=[types.Part.from_text(text=instruction)])
     ]
-    config = types.GenerateContentConfig(
-        system_instruction=SYSTEM_PROMPT,
-        temperature=temperature,
-        tools=[AGENT_TOOLS],
-        automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
-    )
+    cfg_kwargs = {
+        "system_instruction": SYSTEM_PROMPT,
+        "tools": [AGENT_TOOLS],
+        "automatic_function_calling": types.AutomaticFunctionCallingConfig(disable=True),
+    }
+    if not model.startswith(("gemini-3.8", "gemini-4")):
+        cfg_kwargs["temperature"] = temperature
+    config = types.GenerateContentConfig(**cfg_kwargs)
 
     try:
         for turn in range(1, max_turns + 1):
