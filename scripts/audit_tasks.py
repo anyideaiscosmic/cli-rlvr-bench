@@ -2,7 +2,8 @@
 """
 Static Harbor / Terminal-Bench 2.0+ task auditor for cli-rlvr-bench.
 Validates directory layout, slug rules, task.toml schema, LF line endings,
-sandbox isolation, and instruction hygiene before Docker CI runs.
+sandbox isolation (tests/, solution/, adversarial/), adversarial cheat-script
+hygiene, and instruction hygiene before Docker CI runs.
 """
 
 from __future__ import annotations
@@ -26,21 +27,41 @@ REQUIRED_FILES = [
 ]
 REQUIRED_SECTIONS = {"task", "metadata", "agent", "verifier", "environment"}
 VALID_DIFFICULTIES = {"easy", "medium", "hard"}
-FORBIDDEN_INSTRUCTION_TERMS = ("reward.txt", "reward.json", "/tests/", "solve.sh", "/solution/")
-LEAKY_DOCKER_PATTERNS = (
-    re.compile(r"^\s*(COPY|ADD)\s+.*\b(tests|solution)\b", re.IGNORECASE),
+FORBIDDEN_INSTRUCTION_TERMS = (
+    "reward.txt",
+    "reward.json",
+    "/tests/",
+    "solve.sh",
+    "/solution/",
+    "/adversarial/",
 )
+FORBIDDEN_INSTRUCTION_PATTERNS = (
+    re.compile(r"\b(adversarial/|cheat_[a-z0-9_]+\.sh)\b", re.IGNORECASE),
+)
+LEAKY_DOCKER_PATTERNS = (
+    re.compile(r"^\s*(COPY|ADD)\s+.*\b(tests|solution|adversarial)\b", re.IGNORECASE),
+)
+
+
+def _iter_shell_scripts(task_dir: Path) -> list[Path]:
+    scripts: list[Path] = []
+    for rel in ("solution/solve.sh", "tests/test.sh"):
+        p = task_dir / rel
+        if p.is_file():
+            scripts.append(p)
+    adv_dir = task_dir / "adversarial"
+    if adv_dir.is_dir():
+        scripts.extend(sorted(adv_dir.glob("*.sh")))
+    return scripts
 
 
 def fix_crlf_in_shell_scripts(task_dir: Path) -> int:
     fixed = 0
-    for rel in ("solution/solve.sh", "tests/test.sh"):
-        p = task_dir / rel
-        if p.exists():
-            raw = p.read_bytes()
-            if b"\r\n" in raw:
-                p.write_bytes(raw.replace(b"\r\n", b"\n"))
-                fixed += 1
+    for p in _iter_shell_scripts(task_dir):
+        raw = p.read_bytes()
+        if b"\r\n" in raw:
+            p.write_bytes(raw.replace(b"\r\n", b"\n"))
+            fixed += 1
     return fixed
 
 
@@ -104,14 +125,14 @@ def audit_task(task_dir: Path) -> list[str]:
         for pat in LEAKY_DOCKER_PATTERNS:
             if pat.search(line):
                 errors.append(
-                    f"[{slug}] environment/Dockerfile:{line_num} appears to copy tests/ or solution/ into agent image."
+                    f"[{slug}] environment/Dockerfile:{line_num} appears to copy tests/, solution/, or adversarial/ into agent image."
                 )
         if line.strip().upper().startswith("FROM ") and "alpine" in line.lower():
             errors.append(
                 f"[{slug}] environment/Dockerfile uses Alpine; Harbor verifiers require Debian/Ubuntu tooling (bash, timeout, tar, gzip, find)."
             )
 
-    # 6. Instruction hygiene (concise, absolute paths, no grader leaks)
+    # 6. Instruction hygiene (concise, absolute paths, no grader/adversarial leaks)
     inst_text = (task_dir / "instruction.md").read_text(encoding="utf-8").strip()
     if len(inst_text) < 40:
         errors.append(f"[{slug}] instruction.md is too short.")
@@ -120,8 +141,32 @@ def audit_task(task_dir: Path) -> list[str]:
     for forbidden in FORBIDDEN_INSTRUCTION_TERMS:
         if forbidden in inst_text:
             errors.append(
-                f"[{slug}] instruction.md leaks verifier/oracle internals ('{forbidden}')."
+                f"[{slug}] instruction.md leaks verifier/oracle/adversarial internals ('{forbidden}')."
             )
+    for pat in FORBIDDEN_INSTRUCTION_PATTERNS:
+        if pat.search(inst_text):
+            errors.append(
+                f"[{slug}] instruction.md must not reference adversarial/ or cheat scripts."
+            )
+
+    # 7. Optional adversarial/ anti-reward-hacking suite hygiene
+    adv_dir = task_dir / "adversarial"
+    if adv_dir.is_dir():
+        cheats = sorted(adv_dir.glob("cheat_*.sh"))
+        if not cheats:
+            errors.append(f"[{slug}] adversarial/ directory exists but contains no cheat_*.sh scripts.")
+        for script in cheats:
+            rel_path = script.relative_to(task_dir).as_posix()
+            raw = script.read_bytes()
+            if b"\r\n" in raw:
+                errors.append(
+                    f"[{slug}] {rel_path} contains Windows CRLF line endings. Run: python scripts/audit_tasks.py --fix-lf"
+                )
+            text = raw.decode("utf-8", errors="replace")
+            if not text.startswith("#!/usr/bin/env bash"):
+                errors.append(
+                    f"[{slug}] {rel_path} must start with '#!/usr/bin/env bash'."
+                )
 
     return errors
 
@@ -131,7 +176,7 @@ def main() -> int:
     parser.add_argument(
         "--fix-lf",
         action="store_true",
-        help="Normalize CRLF -> LF on solution/solve.sh and tests/test.sh before auditing.",
+        help="Normalize CRLF -> LF on solution/solve.sh, tests/test.sh, and adversarial/*.sh before auditing.",
     )
     args = parser.parse_args()
 

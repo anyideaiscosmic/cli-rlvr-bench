@@ -1,4 +1,4 @@
-name: Verify Harbor RLVR Tasks (Null & Oracle CI)
+name: Verify Harbor RLVR Tasks (Null, Adversarial & Oracle CI)
 
 on:
   push:
@@ -16,17 +16,17 @@ jobs:
           python-version: "3.12"
       - name: Run Harbor static task auditor
         run: python scripts/audit_tasks.py
-      - name: Install pytest and run unit tests
+      - name: Install pytest and run unit & anti-gaming regression tests
         run: |
           pip install pytest
           pytest -v tests/
-          
+
   docker-null-oracle-gate:
     needs: static-audit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Build and verify Null (0.0) and Oracle (1.0) gates for all tasks
+      - name: Build and verify Null (0.0), Adversarial (0.0), and Oracle (1.0) gates
         run: |
           set -euo pipefail
 
@@ -60,7 +60,38 @@ jobs:
           assert all(isinstance(v, (int, float)) for v in data.values()), "reward.json must contain numeric values only"
           PY
 
-            # 2. ORACLE GATE: running solution/solve.sh must score 1.0
+            # 2. ADVERSARIAL GATE: every exploit in adversarial/ must score 0.0
+            if [ -d "${task_dir}adversarial" ]; then
+              shopt -s nullglob
+              cheat_scripts=("${task_dir}"adversarial/cheat_*.sh)
+              shopt -u nullglob
+              for cheat_script in "${cheat_scripts[@]}"; do
+                cheat_name="$(basename "$cheat_script")"
+                adv_logs="$(mktemp -d)"
+                chmod 777 "$adv_logs"
+                docker run --rm --network none \
+                  -v "$(pwd)/${task_dir}adversarial:/adversarial:ro" \
+                  -v "$(pwd)/${task_dir}tests:/tests:ro" \
+                  -v "${adv_logs}:/logs/verifier" \
+                  "$image" \
+                  bash -c "bash /adversarial/${cheat_name} && bash /tests/test.sh"
+
+                adv_reward="$(tr -d '[:space:]' < "${adv_logs}/reward.txt")"
+                echo "[ADVERSARIAL:${cheat_name}] ${slug} reward.txt = ${adv_reward}"
+                cat "${adv_logs}/reward.json"
+
+                python3 - "$adv_reward" "${adv_logs}/reward.json" "$slug" "$cheat_name" <<'PY'
+          import json, sys
+          r = float(sys.argv[1])
+          data = json.load(open(sys.argv[2], encoding="utf-8"))
+          slug, cheat = sys.argv[3], sys.argv[4]
+          assert r == 0.0, f"REWARD HACK SUCCEEDED on {slug} via {cheat}: expected 0.0, got {r}"
+          assert all(isinstance(v, (int, float)) for v in data.values()), "reward.json must contain numeric values only"
+          PY
+              done
+            fi
+
+            # 3. ORACLE GATE: running solution/solve.sh must score 1.0
             oracle_logs="$(mktemp -d)"
             chmod 777 "$oracle_logs"
             docker run --rm --network none \
@@ -82,5 +113,5 @@ jobs:
           assert all(isinstance(v, (int, float)) for v in data.values()), "reward.json must contain numeric values only"
           PY
 
-            echo "[PASS] ${slug} cleared Null (0.0) and Oracle (1.0) gates."
+            echo "[PASS] ${slug} cleared Null (0.0), Adversarial (0.0), and Oracle (1.0) gates."
           done
