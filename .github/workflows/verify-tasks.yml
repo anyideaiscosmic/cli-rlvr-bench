@@ -20,6 +20,8 @@ jobs:
         run: |
           pip install pytest
           pytest -v tests/
+      - name: Run multi-turn ATIF trace reliability auditor
+        run: python scripts/audit_traces.py --out-json /tmp/trace_audit.json
 
   docker-null-oracle-gate:
     needs: static-audit
