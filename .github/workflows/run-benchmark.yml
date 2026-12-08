@@ -46,7 +46,7 @@ jobs:
             --max-turns "${{ inputs.max_turns }}" \
             --delay "${{ inputs.delay }}" \
             --output results/benchmark_runs.jsonl
-      - name: Compute pass@k vs pass^k reliability report
+      - name: Compute pass@k vs pass^k & structured telemetry report
         if: always()
         run: |
           if [ -s results/benchmark_runs.jsonl ]; then
@@ -55,7 +55,13 @@ jobs:
               --k "${{ inputs.trials }}" \
               --markdown-out results/summary.md \
               --json-out results/summary.json
-            cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
+            python scripts/telemetry_report.py \
+              --input results/benchmark_runs.jsonl \
+              --traces-dir results/traces \
+              --k "${{ inputs.trials }}" \
+              --out-jsonl results/telemetry_runs.jsonl \
+              --out-md results/telemetry_report.md
+            cat results/telemetry_report.md >> "$GITHUB_STEP_SUMMARY"
           else
             echo "No benchmark_runs.jsonl records produced." >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -66,3 +72,12 @@ jobs:
           name: benchmark-${{ inputs.model }}-k${{ inputs.trials }}
           path: results/
           if-no-files-found: warn
+      - name: Generate structured run telemetry report
+        run: |
+          python scripts/telemetry_report.py \
+            --input results/benchmark_runs.jsonl \
+            --traces-dir results/traces \
+            --k 3 \
+            --out-jsonl /tmp/telemetry_runs.jsonl \
+            --out-md /tmp/telemetry_report.md
+          cat /tmp/telemetry_report.md >> "$GITHUB_STEP_SUMMARY"
