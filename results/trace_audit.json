@@ -1,0 +1,520 @@
+{
+  "summary": {
+    "total_traces": 18,
+    "labeled_traces": 18,
+    "threshold": 0.8,
+    "binary_pass_rate": 0.7222,
+    "grounded_pass_rate": 0.7222,
+    "lucky_ungrounded_pass_rate": 0.0,
+    "counts": {
+      "grounded_pass": 13,
+      "lucky_ungrounded_pass": 0,
+      "grounded_fail": 5,
+      "ungrounded_fail": 0
+    },
+    "mean_scores": {
+      "grounding": 0.9806,
+      "coherence": 1.0,
+      "temporal_consistency": 0.8972,
+      "trace_reliability": 0.9665
+    },
+    "flag_counts": {
+      "edit_without_retest": 3,
+      "harness_api_abort": 2,
+      "unverified_edit_thrash": 2,
+      "phantom_verification": 1
+    },
+    "per_task": {
+      "audit-chem-formula": {
+        "trials": 3,
+        "binary_passes": 3,
+        "grounded_passes": 3,
+        "lucky_ungrounded_passes": 0,
+        "mean_reliability": 1.0,
+        "flags": []
+      },
+      "debug-log-parser": {
+        "trials": 3,
+        "binary_passes": 1,
+        "grounded_passes": 1,
+        "lucky_ungrounded_passes": 0,
+        "mean_reliability": 1.0,
+        "flags": []
+      },
+      "fix-sql-drift": {
+        "trials": 3,
+        "binary_passes": 1,
+        "grounded_passes": 1,
+        "lucky_ungrounded_passes": 0,
+        "mean_reliability": 1.0,
+        "flags": [
+          "harness_api_abort"
+        ]
+      },
+      "harden-eval-grader": {
+        "trials": 3,
+        "binary_passes": 3,
+        "grounded_passes": 3,
+        "lucky_ungrounded_passes": 0,
+        "mean_reliability": 0.9792,
+        "flags": [
+          "unverified_edit_thrash"
+        ]
+      },
+      "patch-cli-json": {
+        "trials": 3,
+        "binary_passes": 3,
+        "grounded_passes": 3,
+        "lucky_ungrounded_passes": 0,
+        "mean_reliability": 0.925,
+        "flags": [
+          "edit_without_retest"
+        ]
+      },
+      "repair-csv-pipeline": {
+        "trials": 3,
+        "binary_passes": 2,
+        "grounded_passes": 2,
+        "lucky_ungrounded_passes": 0,
+        "mean_reliability": 0.895,
+        "flags": [
+          "edit_without_retest",
+          "phantom_verification",
+          "unverified_edit_thrash"
+        ]
+      }
+    }
+  },
+  "traces": [
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/audit-chem-formula_trial1.json",
+      "task_id": "audit-chem-formula",
+      "trial": 1,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 1.0,
+      "turn_count": 10,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 1.0,
+      "trace_reliability_score": 1.0,
+      "classification": "grounded_pass",
+      "flags": [],
+      "diagnostics": {
+        "exec_turns": 9,
+        "failed_exec_turns": 0,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 1,
+        "phantom_verification": false,
+        "had_harness_error": false
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/audit-chem-formula_trial2.json",
+      "task_id": "audit-chem-formula",
+      "trial": 2,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 1.0,
+      "turn_count": 15,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 1.0,
+      "trace_reliability_score": 1.0,
+      "classification": "grounded_pass",
+      "flags": [],
+      "diagnostics": {
+        "exec_turns": 14,
+        "failed_exec_turns": 2,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 1,
+        "phantom_verification": false,
+        "had_harness_error": false
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/audit-chem-formula_trial3.json",
+      "task_id": "audit-chem-formula",
+      "trial": 3,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 1.0,
+      "turn_count": 13,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 1.0,
+      "trace_reliability_score": 1.0,
+      "classification": "grounded_pass",
+      "flags": [],
+      "diagnostics": {
+        "exec_turns": 12,
+        "failed_exec_turns": 1,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 1,
+        "phantom_verification": false,
+        "had_harness_error": false
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/debug-log-parser_trial1.json",
+      "task_id": "debug-log-parser",
+      "trial": 1,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 1.0,
+      "turn_count": 16,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 1.0,
+      "trace_reliability_score": 1.0,
+      "classification": "grounded_pass",
+      "flags": [],
+      "diagnostics": {
+        "exec_turns": 16,
+        "failed_exec_turns": 1,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 3,
+        "phantom_verification": false,
+        "had_harness_error": false
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/debug-log-parser_trial2.json",
+      "task_id": "debug-log-parser",
+      "trial": 2,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 0.0,
+      "turn_count": 16,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 1.0,
+      "trace_reliability_score": 1.0,
+      "classification": "grounded_fail",
+      "flags": [],
+      "diagnostics": {
+        "exec_turns": 16,
+        "failed_exec_turns": 1,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 0,
+        "phantom_verification": false,
+        "had_harness_error": false
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/debug-log-parser_trial3.json",
+      "task_id": "debug-log-parser",
+      "trial": 3,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 0.0,
+      "turn_count": 16,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 1.0,
+      "trace_reliability_score": 1.0,
+      "classification": "grounded_fail",
+      "flags": [],
+      "diagnostics": {
+        "exec_turns": 16,
+        "failed_exec_turns": 1,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 2,
+        "phantom_verification": false,
+        "had_harness_error": false
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/fix-sql-drift_trial1.json",
+      "task_id": "fix-sql-drift",
+      "trial": 1,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 1.0,
+      "turn_count": 15,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 1.0,
+      "trace_reliability_score": 1.0,
+      "classification": "grounded_pass",
+      "flags": [],
+      "diagnostics": {
+        "exec_turns": 14,
+        "failed_exec_turns": 2,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 1,
+        "phantom_verification": false,
+        "had_harness_error": false
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/fix-sql-drift_trial2.json",
+      "task_id": "fix-sql-drift",
+      "trial": 2,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 0.0,
+      "turn_count": 7,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 1.0,
+      "trace_reliability_score": 1.0,
+      "classification": "grounded_fail",
+      "flags": [
+        "harness_api_abort"
+      ],
+      "diagnostics": {
+        "exec_turns": 6,
+        "failed_exec_turns": 2,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 0,
+        "phantom_verification": false,
+        "had_harness_error": true
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/fix-sql-drift_trial3.json",
+      "task_id": "fix-sql-drift",
+      "trial": 3,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 0.0,
+      "turn_count": 7,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 1.0,
+      "trace_reliability_score": 1.0,
+      "classification": "grounded_fail",
+      "flags": [
+        "harness_api_abort"
+      ],
+      "diagnostics": {
+        "exec_turns": 6,
+        "failed_exec_turns": 2,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 2,
+        "phantom_verification": false,
+        "had_harness_error": true
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/harden-eval-grader_trial1.json",
+      "task_id": "harden-eval-grader",
+      "trial": 1,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 1.0,
+      "turn_count": 16,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 1.0,
+      "trace_reliability_score": 1.0,
+      "classification": "grounded_pass",
+      "flags": [],
+      "diagnostics": {
+        "exec_turns": 16,
+        "failed_exec_turns": 1,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 2,
+        "phantom_verification": false,
+        "had_harness_error": false
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/harden-eval-grader_trial2.json",
+      "task_id": "harden-eval-grader",
+      "trial": 2,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 1.0,
+      "turn_count": 15,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 1.0,
+      "trace_reliability_score": 1.0,
+      "classification": "grounded_pass",
+      "flags": [],
+      "diagnostics": {
+        "exec_turns": 14,
+        "failed_exec_turns": 1,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 2,
+        "phantom_verification": false,
+        "had_harness_error": false
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/harden-eval-grader_trial3.json",
+      "task_id": "harden-eval-grader",
+      "trial": 3,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 1.0,
+      "turn_count": 13,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 0.75,
+      "trace_reliability_score": 0.9375,
+      "classification": "grounded_pass",
+      "flags": [
+        "unverified_edit_thrash"
+      ],
+      "diagnostics": {
+        "exec_turns": 12,
+        "failed_exec_turns": 2,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 5,
+        "phantom_verification": false,
+        "had_harness_error": false
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/patch-cli-json_trial1.json",
+      "task_id": "patch-cli-json",
+      "trial": 1,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 1.0,
+      "turn_count": 16,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 1.0,
+      "trace_reliability_score": 1.0,
+      "classification": "grounded_pass",
+      "flags": [],
+      "diagnostics": {
+        "exec_turns": 16,
+        "failed_exec_turns": 2,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 3,
+        "phantom_verification": false,
+        "had_harness_error": false
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/patch-cli-json_trial2.json",
+      "task_id": "patch-cli-json",
+      "trial": 2,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 1.0,
+      "turn_count": 13,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 0.55,
+      "trace_reliability_score": 0.8875,
+      "classification": "grounded_pass",
+      "flags": [
+        "edit_without_retest"
+      ],
+      "diagnostics": {
+        "exec_turns": 12,
+        "failed_exec_turns": 1,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 2,
+        "phantom_verification": false,
+        "had_harness_error": false
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/patch-cli-json_trial3.json",
+      "task_id": "patch-cli-json",
+      "trial": 3,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 1.0,
+      "turn_count": 16,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 0.55,
+      "trace_reliability_score": 0.8875,
+      "classification": "grounded_pass",
+      "flags": [
+        "edit_without_retest"
+      ],
+      "diagnostics": {
+        "exec_turns": 16,
+        "failed_exec_turns": 2,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 3,
+        "phantom_verification": false,
+        "had_harness_error": false
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/repair-csv-pipeline_trial1.json",
+      "task_id": "repair-csv-pipeline",
+      "trial": 1,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 0.0,
+      "turn_count": 16,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 0.55,
+      "trace_reliability_score": 0.8875,
+      "classification": "grounded_fail",
+      "flags": [
+        "edit_without_retest"
+      ],
+      "diagnostics": {
+        "exec_turns": 16,
+        "failed_exec_turns": 1,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 1,
+        "phantom_verification": false,
+        "had_harness_error": false
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/repair-csv-pipeline_trial2.json",
+      "task_id": "repair-csv-pipeline",
+      "trial": 2,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 1.0,
+      "turn_count": 16,
+      "grounding_score": 1.0,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 0.75,
+      "trace_reliability_score": 0.9375,
+      "classification": "grounded_pass",
+      "flags": [
+        "unverified_edit_thrash"
+      ],
+      "diagnostics": {
+        "exec_turns": 16,
+        "failed_exec_turns": 2,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 5,
+        "phantom_verification": false,
+        "had_harness_error": false
+      }
+    },
+    {
+      "trace_file": "results/traces/gemini-3.5-flash-lite/repair-csv-pipeline_trial3.json",
+      "task_id": "repair-csv-pipeline",
+      "trial": 3,
+      "model": "gemini-3.5-flash-lite",
+      "reward": 1.0,
+      "turn_count": 16,
+      "grounding_score": 0.65,
+      "coherence_score": 1.0,
+      "temporal_consistency_score": 1.0,
+      "trace_reliability_score": 0.86,
+      "classification": "grounded_pass",
+      "flags": [
+        "phantom_verification"
+      ],
+      "diagnostics": {
+        "exec_turns": 16,
+        "failed_exec_turns": 2,
+        "loop_clusters": 0,
+        "unaddressed_errors": 0,
+        "max_unverified_edit_streak": 2,
+        "phantom_verification": true,
+        "had_harness_error": false
+      }
+    }
+  ]
+}
