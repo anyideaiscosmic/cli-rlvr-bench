@@ -1,8 +1,13 @@
 """Unit and regression tests for the multi-turn ATIF trace reliability auditor."""
 
+import sys
 from pathlib import Path
 
-from scripts.audit_traces import (
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.audit_traces import (  # noqa: E402
     DEFAULT_TRACES_DIR,
     NormalizedTurn,
     audit_trace_file,
