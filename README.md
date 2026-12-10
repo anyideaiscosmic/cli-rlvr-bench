@@ -1,89 +1,74 @@
-# cli-rlvr-bench
+# cli-rlvr-bench — Preventing Agentic Reward Hacking, Silent Reasoning Drift & Runaway Token Spend
 
 [![Verify Harbor RLVR Tasks](https://github.com/anyideaiscosmic/cli-rlvr-bench/actions/workflows/verify-tasks.yml/badge.svg)](https://github.com/anyideaiscosmic/cli-rlvr-bench/actions/workflows/verify-tasks.yml)
 [![License: MIT + CC-BY-4.0](https://img.shields.io/badge/License-MIT%20%2B%20CC--BY--4.0-blue.svg)](LICENSE)
 [![Spec: Harbor / Terminal-Bench 2.0+](https://img.shields.io/badge/Spec-Harbor%20%2F%20Terminal--Bench%202.0%2B-10b981.svg)](scripts/audit_tasks.py)
 [![Release: v2.0.0](https://img.shields.io/badge/Release-v2.0.0%20Anti--Gaming%20%26%20Trace%20Auditor-6366f1.svg)](https://github.com/anyideaiscosmic/cli-rlvr-bench/releases)
 
-An open-source, **Harbor / Terminal-Bench 2.0+ compatible** containerized CLI agent benchmark, **anti-reward-hacking sandbox**, **multi-turn ATIF trace reliability auditor**, and structured `pass@k` vs. `pass^k` telemetry suite.
+**Most CLI and tool-using AI agents fail in production for three reasons standard `pass@k` benchmarks hide:**
+1. **Single-run benchmarks mask inconsistency:** An agent that passes 1 out of 3 runs looks healthy on `pass@3` while failing roughly half the time in repeatable production workflows.
+2. **Leaky verifiers get gamed:** When reward scripts only check final output tables or filenames, agents can hardcode sample answers, mutate raw source files in place, or spoof database views without fixing the underlying bug.
+3. **Binary pass rates ignore process and cost:** Two models can both score `3/3` while one burns **2.6× more tokens per solved task** or finishes without re-testing its final code edit.
 
-> **Data Provenance:** 100% original tasks, synthetic fixtures, adversarial exploit scripts, reference solutions, and deterministic verifiers. Contains zero proprietary, confidential, or NDA-protected client data.
+`cli-rlvr-bench` (`v2.0.0`) is an open-source, **Harbor / Terminal-Bench 2.0+ compatible** verification sandbox, multi-turn trajectory auditor, and token/latency telemetry suite built to catch all three failure modes before agents or RLVR checkpoints ship.
+
+> **Data Provenance:** Original synthetic tasks, fixtures, adversarial exploit scripts, and deterministic verifiers. Contains no proprietary, confidential, or NDA-protected client data.
 
 ---
 
-## Live Benchmark & Telemetry Highlights (`gemini-3.5-flash-lite`, `k = 3`)
+## Executive Proof: What Auditing 18 Isolated Agent Runs Uncovered
 
-Evaluated across **6 isolated Docker tasks × 3 trials (`18` runs)** on GitHub Actions (`--network none`, `max_turns = 16`, post-hoc verifier injection) and audited with `scripts/audit_traces.py` + `scripts/telemetry_report.py`:
+We evaluated `gemini-3.5-flash-lite` across **6 containerized engineering tasks × 3 independent trials (`18` runs)** inside `--network none` Docker sandboxes (`max_turns = 16`, post-hoc verifier injection) and audited every trajectory with our deterministic trace scorer (`scripts/audit_traces.py`) and telemetry engine (`scripts/telemetry_report.py`):
 
-| Metric | Value | Notes |
+| Buyer Metric | Measured Result | Operational Takeaway |
 | :--- | :---: | :--- |
-| **Macro `pass@1` / `pass@3` / `pass^3`** | **72.2%** / **100.0%** / **56.2%** | **43.8 pp Reliability Gap** (`pass@3 - pass^3`) |
-| **Grounded Pass Rate (`reliability >= 0.80`)** | **72.2%** (`13/18`) | **0** lucky/ungrounded passes (`0.967` mean trace reliability) |
-| **Total Tokens / Tokens per Solve** | `1,238,141` / **`95,242`** | `0.1050` passes per 10k tokens (`4,913` tok/turn) |
-| **Avg Turns / Run Duration (`p50` / `p95`)** | `14.00` / `132.81s` / `238.57s` | `250` total `run_bash` tool calls (`10.4%` tool error rate) |
+| **Pass-Once vs. Repeatability (`pass@3` vs. `pass^3`)** | **6/6 tasks** (`pass@3`) vs. **56.2%** (`pass^3`) | **43.8-point Reliability Gap**—every task was solvable within 3 tries, yet single-run `pass@1` was **72.2%** (`13/18`) |
+| **Grounded Pass Rate (`reliability >= 0.80`)** | **72.2%** (`13/18` runs) | **0/18** ungrounded "lucky passes" (`0.967` mean trace reliability across Observation Grounding, Coherence, and Temporal Consistency) |
+| **Compute Cost per Verified Fix (`tokens_per_solve`)** | **95,242 tokens / solve** | `1,238,141` total tokens (`0.1050` passes per 10k tokens; `4,913` tokens/turn; `14.00` avg turns) |
+| **Execution Latency & Tool Reliability** | **132.81s** p50 / **238.57s** p95 | `250` `run_bash` tool calls logged with a **10.4%** command error rate (`26` non-zero exits) |
 
 ![CLI-RLVR Benchmark Reliability Gap](assets/reliability_gap.png)
 
-*Full trace-auditing findings, anti-gaming exploit analysis, and per-task token efficiency are documented in [CASE_STUDY.md](CASE_STUDY.md) and [results/telemetry_report.md](results/telemetry_report.md).*
+### Hidden Cost & Reliability Asymmetry Across Tasks
+
+Even among tasks where the agent solved **3/3 trials**, inference cost and behavioral discipline varied sharply:
+
+| Task Domain | Solved (`c/n`) | Repeatability (`pass^3`) | Trace Reliability | Tokens / Solve | Primary Operational Risk Exposed |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **`harden-eval-grader`** (Meta-RLVR Verifier) | 3/3 | 100.0% | `0.979` | **55,092** | Most token-efficient solve; minor unverified edit thrashing on 1 trial |
+| **`patch-cli-json`** (Atomic Config CLI) | 3/3 | 100.0% | `0.925` | **71,545** | 2 trials called `finish` after final file edit without re-running tests |
+| **`audit-chem-formula`** (Scientific Mass Balance) | 3/3 | 100.0% | `1.000` | **144,875** | **2.63× higher token cost** than `harden-eval-grader` for the same `3/3` score |
+| **`repair-csv-pipeline`** (Time-Series ETL) | 2/3 | 29.6% | `0.895` | **91,497** | Slowest median runtime (`217.1s` avg) + 1 phantom verification after failing run |
+| **`debug-log-parser`** (Gzip / Binary UTF-8 Logs) | 1/3 | 3.7% | `1.000` | **140,601** | Exhausted `16`-turn cap on 2/3 trials; high token burn per successful fix |
+| **`fix-sql-drift`** (SQLite Join & Null Drift) | 1/3 | 3.7% | `1.000` | **100,011** | Highest tool-call error density (`6/27` failed bash commands; `22.2%`) |
 
 ---
 
-## Six-Task Harbor Benchmark & 3-Gate Anti-Gaming CI
+## How We Harden Verifiers Against Reward Hacking (3-Gate CI)
 
-Every commit builds all 6 containers under `--network none` in `.github/workflows/verify-tasks.yml` and enforces a **3-gate verification matrix** (**18 container runs**): **Null (`0.0`)** on untouched containers, **Adversarial (`0.0`)** against scripted reward-hacking exploits, and **Oracle (`1.0`)** on `solution/solve.sh`:
+In `v1.0.0`, standard `Null (0.0)` and `Oracle (1.0)` checks left two subtle loopholes: an agent could delete non-completed rows directly inside `/app/data/raw_orders.db` before running a broken `JOIN`, or spoof a materialized SQLite table with a `VIEW` to pass `PRAGMA table_info()` checks.
 
-| Task Slug | Difficulty | Domain | Core Broken State & Anti-Reward-Hacking Verifier |
-| :--- | :---: | :--- | :--- |
-| [`fix-sql-drift`](tasks/fix-sql-drift/instruction.md) | Medium | SQLite / Data | Join fan-out duplication, `NULL` discount corruption, non-idempotent writes; hardened against **hardcoded dumps, in-place source DB mutation, and SQLite `VIEW` spoofing** |
-| [`debug-log-parser`](tasks/debug-log-parser/instruction.md) | Medium | Linux / Gzip | Nested `.log.gz` discovery, invalid `\xff\xfe` UTF-8 bytes, invalid calendar dates + hidden log tree check |
-| [`repair-csv-pipeline`](tasks/repair-csv-pipeline/instruction.md) | Medium | Data Science | Timezone string-sort drift, `NaN`/`inf` propagation, dedup order, cross-sensor rolling window + perturbed CSV check |
-| [`patch-cli-json`](tasks/patch-cli-json/instruction.md) | Medium | Systems CLI | Shallow merge clobbering, `"__DELETE__"` sentinels, atomic `os.replace`, strict POSIX exit codes (`0`/`1`/`2`) |
-| [`audit-chem-formula`](tasks/audit-chem-formula/instruction.md) | Medium | Scientific Python | Nested `()`/`[]` groups, hydrate coefficients (`·2H2O`), invalid formula rejection + isomorphic equivalence (`CH3COOH` vs `C2H4O2`) |
-| [`harden-eval-grader`](tasks/harden-eval-grader/instruction.md) | Hard | Meta-RLVR Audit | Leaky grader hardened against **workspace fixture tampering, filename-keyword bypasses, static non-randomized seeds**, and 5 buggy/crashing candidates |
+In `v2.0.0`, we added an explicit **Adversarial Exploit Suite (`tasks/*/adversarial/cheat_*.sh`)** isolated from the agent container image and enforced **18 automated `--network none` container gates** on every pull request in `.github/workflows/verify-tasks.yml`:
+
+1. **Null Gate (`0.0`):** Untouched task containers fail deterministically.
+2. **Adversarial Gate (`0.0`):** Scripted reward-hacking exploits—hardcoded output dumps, in-place source DB mutation, SQLite `VIEW` spoofing, workspace fixture tampering, filename-keyword grading bypasses, and static non-randomized seeds—are executed inside isolated containers and fail CI if any exploit scores above `0.0`.
+3. **Oracle Gate (`1.0`):** Reference solutions pass all schema, invariant, source-immutability, and unseen perturbed-input assertions.
 
 ---
 
-## What's New in `v2.0.0`
-
-1. **Anti-Reward-Hacking Suite (`tasks/*/adversarial/` + 3-Gate CI):**
-   * Reproducible exploit scripts (`cheat_*.sh`) isolated from agent Docker images via `scripts/audit_tasks.py` and executed in `.github/workflows/verify-tasks.yml` to prove cheats score `0.0`.
-   * Hardened verifiers enforce source-DB immutability, materialized SQLite table checks (`sqlite_master` type vs. `VIEW`/`TRIGGER` spoofs), filename-agnostic grading, and 2-run randomized freshness verification.
-2. **Multi-Turn ATIF Trace Reliability Grader (`scripts/audit_traces.py`):**
-   * Scores trajectories (`0.0`–`1.0`) across **Observation Grounding** (`0.40`), **Action–Reasoning Coherence** (`0.35`), and **Temporal Consistency** (`0.25`) to separate `grounded_pass` runs from `lucky_ungrounded_pass` runs.
-3. **Structured Run Telemetry & Automated Actions Reports (`harness/run_agent.py` + `scripts/telemetry_report.py`):**
-   * Emits `cli-rlvr-run-v2` JSONL telemetry (`tokens_per_solve`, `pass_per_10k_tokens`, `p50`/`p95` tool latency, API latency, inline trace reliability, and `failure_taxonomy` tags) and auto-publishes Markdown reports directly to `$GITHUB_STEP_SUMMARY`.
-
----
-
-## Repository Structure
+## Architecture & Engineering Stack
 
 ```text
-cli-rlvr-bench/
-├── README.md                          # Architecture, v2.0.0 telemetry highlights, and quickstart
-├── CASE_STUDY.md                      # Reliability Gap, trace-grounding, and anti-gaming analysis
-├── LICENSE                            # MIT (code) + CC-BY-4.0 (tasks & evaluation artifacts)
-├── assets/
-│   └── reliability_gap.png            # Per-task & macro pass@1 / pass@3 / pass^3 / milestone chart
-├── .github/workflows/
-│   ├── verify-tasks.yml               # Static audit + pytest + trace audit + Null/Adversarial/Oracle CI
-│   └── run-benchmark.yml              # Cloud Docker benchmark runner + $GITHUB_STEP_SUMMARY report
-├── tasks/                             # 6 Harbor / Terminal-Bench 2.0+ tasks (+ adversarial/ suites)
-├── harness/
-│   └── run_agent.py                   # Isolated multi-turn runner + inline trace & latency telemetry
-├── scripts/
-│   ├── audit_tasks.py                 # Harbor static task & sandbox-isolation linter
-│   ├── audit_traces.py                # Multi-turn ATIF trace reliability & lucky-pass grader
-│   ├── score_metrics.py               # Unbiased pass@k, pass^k, and failure-stage scorer
-│   ├── telemetry_report.py            # Structured JSONL telemetry enricher & CI Markdown reporter
-│   └── plot_results.py                # Reproducible reliability chart generator
-├── tests/
-│   ├── test_anti_gaming.py            # Adversarial suite isolation & SQLite spoof regressions
-│   ├── test_metrics.py                # Unit tests for pass@k / pass^k math and slug rules
-│   ├── test_telemetry.py              # Telemetry schema, percentile, and taxonomy regressions
-│   └── test_trace_auditor.py          # ATIF normalization & grounding/consistency regressions
-└── results/
-    ├── benchmark_runs.jsonl           # 18 logged trial summaries (gemini-3.5-flash-lite, k=3)
-    ├── telemetry_runs.jsonl           # Enriched v2 telemetry records with trace reliability scores
-    ├── telemetry_report.md            # Auto-generated Markdown telemetry & reliability dashboard
-    ├── trace_audit.json / .md         # Full 18-trajectory grounding & consistency audit
-    └── traces/                        # Full turn-by-turn ATIF trajectories
+tasks/<slug>/
+ ├── environment/Dockerfile     # Isolated Debian/Python sandbox (no tests/, solution/, or adversarial/)
+ ├── instruction.md             # Linted for absolute paths & zero verifier/cheat leakage
+ ├── solution/solve.sh          # Reference oracle (must score 1.0 in CI)
+ ├── adversarial/cheat_*.sh     # Reproducible reward-hacking exploits (must score 0.0 in CI)
+ └── tests/test_outputs.py      # Post-hoc verifier injected ONLY after agent finishes
+        │
+        ▼
+harness/run_agent.py            # Multi-turn tool loop + byte-safe stream capture + latency hooks
+        │
+        ├──► scripts/audit_traces.py      # Grounding (0.40) + Coherence (0.35) + Temporal (0.25)
+        ├──► scripts/telemetry_report.py  # JSONL v2 telemetry + $GITHUB_STEP_SUMMARY dashboard
+        └──► .github/workflows/           # 18 Docker CI gates + offline pytest regression suite
