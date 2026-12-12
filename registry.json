@@ -1,0 +1,39 @@
+[
+  {
+    "name": "cli-rlvr-bench",
+    "version": "2.0.0",
+    "description": "6-task anti-reward-hacking Harbor / Terminal-Bench CLI agent benchmark gated by 18 Null/Adversarial/Oracle Docker CI checks, ATIF trace reliability auditing, and token-efficiency telemetry.",
+    "tasks": [
+      {
+        "name": "audit-chem-formula",
+        "path": "tasks/audit-chem-formula"
+      },
+      {
+        "name": "debug-log-parser",
+        "path": "tasks/debug-log-parser"
+      },
+      {
+        "name": "fix-sql-drift",
+        "path": "tasks/fix-sql-drift"
+      },
+      {
+        "name": "harden-eval-grader",
+        "path": "tasks/harden-eval-grader"
+      },
+      {
+        "name": "patch-cli-json",
+        "path": "tasks/patch-cli-json"
+      },
+      {
+        "name": "repair-csv-pipeline",
+        "path": "tasks/repair-csv-pipeline"
+      }
+    ],
+    "metrics": [
+      {
+        "type": "mean",
+        "kwargs": {}
+      }
+    ]
+  }
+]

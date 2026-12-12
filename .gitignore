@@ -5,3 +5,4 @@ __pycache__/
 .pytest_cache/
 results/raw_traces/
 .DS_Store
+dist/
