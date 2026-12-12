@@ -4,6 +4,7 @@
 [![License: MIT + CC-BY-4.0](https://img.shields.io/badge/License-MIT%20%2B%20CC--BY--4.0-blue.svg)](LICENSE)
 [![Spec: Harbor / Terminal-Bench 2.0+](https://img.shields.io/badge/Spec-Harbor%20%2F%20Terminal--Bench%202.0%2B-10b981.svg)](scripts/audit_tasks.py)
 [![Release: v2.0.0](https://img.shields.io/badge/Release-v2.0.0%20Anti--Gaming%20%26%20Trace%20Auditor-6366f1.svg)](https://github.com/anyideaiscosmic/cli-rlvr-bench/releases)
+[![Hugging Face Harbor Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Harbor%20Dataset-FFD21E.svg)](https://huggingface.co/datasets/anyideaiscosmic/cli-rlvr-bench)
 
 **Most CLI and tool-using AI agents fail in production for three reasons standard `pass@k` benchmarks hide:**
 1. **Single-run benchmarks mask inconsistency:** An agent that passes 1 out of 3 runs looks healthy on `pass@3` while failing roughly half the time in repeatable production workflows.
