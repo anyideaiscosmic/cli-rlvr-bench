@@ -1,2 +1,2 @@
 pytest>=9.2.0
-google-genai>=1.0.0
+google-genai>=3.8.0
